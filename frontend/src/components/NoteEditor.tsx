@@ -282,7 +282,12 @@ function NoteEditor({
     <div
       className={`note-editor paper-${paperColour} theme-${paperStyle.toLowerCase()}`}
     >
-      <div className="editor-toolbar">
+      <div
+        className="editor-toolbar"
+        role="toolbar"
+        aria-label="Text formatting"
+        onMouseDown={saveSelection}
+      >
         <ToolbarDropdown
           title="Heading"
           icon={<span className="toolbar-letter-icon">H</span>}

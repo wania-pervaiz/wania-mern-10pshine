@@ -451,7 +451,7 @@ describe('Dashboard Page', () => {
       await screen.findByText('My study notes'),
     ).toBeInTheDocument()
 
-    expect(getNotes).toHaveBeenCalledWith(1)
+    expect(jest.mocked(getNotes).mock.calls[1]).toEqual([1])
   })
 
   test('should retry loading trash after a failure', async () => {
@@ -479,7 +479,7 @@ describe('Dashboard Page', () => {
       await screen.findByText('Deleted note'),
     ).toBeInTheDocument()
 
-    expect(getTrashNotes).toHaveBeenCalledWith(1)
+    expect(jest.mocked(getTrashNotes).mock.calls[1]).toEqual([1])
   })
 
   test('should display an error when loading more notes fails', async () => {

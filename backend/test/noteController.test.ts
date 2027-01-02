@@ -1,12 +1,25 @@
 import { describe, it, beforeEach, afterEach } from 'mocha'
 import { expect } from 'chai'
+import type { Response } from 'express'
 import sinon from 'sinon'
 import proxyquire from 'proxyquire'
+import * as noteController from '../src/controllers/noteController'
+
+type TestRequest = {
+  body: unknown
+  params: { id: string }
+  query: { page?: string }
+  userId: number
+}
+
+type TestResponse = {
+  statusCode: number
+  response: Record<string, unknown>
+  status(code: number): TestResponse
+  json(data: unknown): TestResponse
+}
 
 describe('Note Controller', () => {
-  let noteService: any
-  let logger: any
-
   let createNoteStub: sinon.SinonStub
   let getNotesStub: sinon.SinonStub
   let getTrashNotesStub: sinon.SinonStub
@@ -20,30 +33,27 @@ describe('Note Controller', () => {
   let infoStub: sinon.SinonStub
   let errorStub: sinon.SinonStub
 
-  let controller: any
+  let controller: typeof noteController
 
-  const createResponse = () => {
-    const res: any = {
-      statusCode: 200,
-      status(code: number) {
-        this.statusCode = code
-        return this
-      },
-      json(data: any) {
-        this.response = data
-        return this
-      },
-    }
-
-    return res
-  }
+  const createResponse = (): TestResponse => ({
+    statusCode: 200,
+    response: {},
+    status(code: number) {
+      this.statusCode = code
+      return this
+    },
+    json(data: unknown) {
+      this.response = data as Record<string, unknown>
+      return this
+    },
+  })
 
   const createRequest = (
-    body: any = {},
-    params: any = { id: '1' },
-    query: any = {},
-    userId: number = 1,
-  ) => ({
+    body: unknown = {},
+    params: { id: string } = { id: '1' },
+    query: { page?: string } = {},
+    userId = 1,
+  ): TestRequest => ({
     body,
     params,
     query,
@@ -72,7 +82,7 @@ describe('Note Controller', () => {
     infoStub = sinon.stub()
     errorStub = sinon.stub()
 
-    noteService = {
+    const noteService = {
       createNote: createNoteStub,
       getNotes: getNotesStub,
       getTrashNotes: getTrashNotesStub,
@@ -84,7 +94,7 @@ describe('Note Controller', () => {
       permanentlyDeleteNote: permanentlyDeleteNoteStub,
     }
 
-    logger = {
+    const logger = {
       info: infoStub,
       error: errorStub,
     }
@@ -94,7 +104,7 @@ describe('Note Controller', () => {
       '../config/logger': {
         default: logger,
       },
-    })
+    }) as typeof noteController
   })
 
   afterEach(() => {
@@ -106,10 +116,13 @@ describe('Note Controller', () => {
       try {
         createNoteStub.resolves(10)
 
-        const req = createRequest(note, {}, {}, 7)
+        const req = createRequest(note, { id: '1' }, {}, 7)
         const res = createResponse()
 
-        await controller.createNote(req, res)
+        await controller.createNote(
+          req as unknown as Parameters<typeof controller.createNote>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(201)
         expect(res.response.noteId).to.equal(10)
@@ -136,7 +149,10 @@ describe('Note Controller', () => {
         })
         const res = createResponse()
 
-        await controller.createNote(req, res)
+        await controller.createNote(
+          req as unknown as Parameters<typeof controller.createNote>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(400)
         expect(res.response.message).to.equal(
@@ -155,10 +171,13 @@ describe('Note Controller', () => {
         const notes = [{ id: 25, title: 'Test Note' }]
         getNotesStub.resolves(notes)
 
-        const req = createRequest({}, {}, { page: '3' }, 12)
+        const req = createRequest({}, { id: '1' }, { page: '3' }, 12)
         const res = createResponse()
 
-        await controller.getNotes(req, res)
+        await controller.getNotes(
+          req as unknown as Parameters<typeof controller.getNotes>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(200)
         expect(res.response).to.deep.equal(notes)
@@ -170,10 +189,13 @@ describe('Note Controller', () => {
 
     it('should reject an invalid page number', async () => {
       try {
-        const req = createRequest({}, {}, { page: '0' })
+        const req = createRequest({}, { id: '1' }, { page: '0' })
         const res = createResponse()
 
-        await controller.getNotes(req, res)
+        await controller.getNotes(
+          req as unknown as Parameters<typeof controller.getNotes>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(400)
         expect(res.response.message).to.equal('Invalid page number.')
@@ -189,10 +211,13 @@ describe('Note Controller', () => {
         const notes = [{ id: 36, title: 'Trashed Note' }]
         getTrashNotesStub.resolves(notes)
 
-        const req = createRequest({}, {}, { page: '2' }, 14)
+        const req = createRequest({}, { id: '1' }, { page: '2' }, 14)
         const res = createResponse()
 
-        await controller.getTrashNotes(req, res)
+        await controller.getTrashNotes(
+          req as unknown as Parameters<typeof controller.getTrashNotes>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(200)
         expect(res.response).to.deep.equal(notes)
@@ -204,10 +229,13 @@ describe('Note Controller', () => {
 
     it('should reject an invalid page number', async () => {
       try {
-        const req = createRequest({}, {}, { page: '-1' })
+        const req = createRequest({}, { id: '1' }, { page: '-1' })
         const res = createResponse()
 
-        await controller.getTrashNotes(req, res)
+        await controller.getTrashNotes(
+          req as unknown as Parameters<typeof controller.getTrashNotes>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(400)
         expect(res.response.message).to.equal('Invalid page number.')
@@ -232,12 +260,13 @@ describe('Note Controller', () => {
 
         const res = createResponse()
 
-        await controller.updateNote(req, res)
+        await controller.updateNote(
+          req as unknown as Parameters<typeof controller.updateNote>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(200)
-        expect(res.response.message).to.equal(
-          'Note updated successfully.',
-        )
+        expect(res.response.message).to.equal('Note updated successfully.')
         expect(updateNoteStub.firstCall.args).to.deep.equal([
           7,
           25,
@@ -263,7 +292,10 @@ describe('Note Controller', () => {
         )
         const res = createResponse()
 
-        await controller.updateNote(req, res)
+        await controller.updateNote(
+          req as unknown as Parameters<typeof controller.updateNote>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(400)
         expect(res.response.message).to.equal('Invalid note ID.')
@@ -286,7 +318,10 @@ describe('Note Controller', () => {
 
         const res = createResponse()
 
-        await controller.updateNote(req, res)
+        await controller.updateNote(
+          req as unknown as Parameters<typeof controller.updateNote>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(409)
         expect(updateNoteStub.firstCall.args).to.deep.equal([
@@ -322,7 +357,10 @@ describe('Note Controller', () => {
 
         const res = createResponse()
 
-        await controller.toggleFavourite(req, res)
+        await controller.toggleFavourite(
+          req as unknown as Parameters<typeof controller.toggleFavourite>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(200)
         expect(res.response.message).to.equal(
@@ -344,7 +382,10 @@ describe('Note Controller', () => {
         })
         const res = createResponse()
 
-        await controller.toggleFavourite(req, res)
+        await controller.toggleFavourite(
+          req as unknown as Parameters<typeof controller.toggleFavourite>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(400)
       } catch (error) {
@@ -368,12 +409,13 @@ describe('Note Controller', () => {
 
         const res = createResponse()
 
-        await controller.togglePin(req, res)
+        await controller.togglePin(
+          req as unknown as Parameters<typeof controller.togglePin>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(200)
-        expect(res.response.message).to.equal(
-          'Pin updated successfully.',
-        )
+        expect(res.response.message).to.equal('Pin updated successfully.')
         expect(togglePinStub.firstCall.args).to.deep.equal([
           9, 34, true, 6,
         ])
@@ -390,7 +432,10 @@ describe('Note Controller', () => {
         })
         const res = createResponse()
 
-        await controller.togglePin(req, res)
+        await controller.togglePin(
+          req as unknown as Parameters<typeof controller.togglePin>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(400)
       } catch (error) {
@@ -414,7 +459,10 @@ describe('Note Controller', () => {
 
         const res = createResponse()
 
-        await controller.deleteNote(req, res)
+        await controller.deleteNote(
+          req as unknown as Parameters<typeof controller.deleteNote>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(200)
         expect(res.response.trashToken).to.equal('test-token')
@@ -431,7 +479,10 @@ describe('Note Controller', () => {
         const req = createRequest({ version: 0 })
         const res = createResponse()
 
-        await controller.deleteNote(req, res)
+        await controller.deleteNote(
+          req as unknown as Parameters<typeof controller.deleteNote>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(400)
         expect(res.response.message).to.equal('Invalid note version.')
@@ -452,7 +503,10 @@ describe('Note Controller', () => {
 
         const res = createResponse()
 
-        await controller.restoreNote(req, res)
+        await controller.restoreNote(
+          req as unknown as Parameters<typeof controller.restoreNote>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(200)
         expect(restoreNoteStub.firstCall.args).to.deep.equal([
@@ -470,7 +524,10 @@ describe('Note Controller', () => {
         })
         const res = createResponse()
 
-        await controller.restoreNote(req, res)
+        await controller.restoreNote(
+          req as unknown as Parameters<typeof controller.restoreNote>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(400)
         expect(res.response.message).to.equal('Invalid trash token.')
@@ -491,7 +548,10 @@ describe('Note Controller', () => {
 
         const res = createResponse()
 
-        await controller.permanentlyDeleteNote(req, res)
+        await controller.permanentlyDeleteNote(
+          req as unknown as Parameters<typeof controller.permanentlyDeleteNote>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(200)
         expect(permanentlyDeleteNoteStub.firstCall.args).to.deep.equal([
@@ -511,7 +571,10 @@ describe('Note Controller', () => {
         })
         const res = createResponse()
 
-        await controller.permanentlyDeleteNote(req, res)
+        await controller.permanentlyDeleteNote(
+          req as unknown as Parameters<typeof controller.permanentlyDeleteNote>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(404)
         expect(res.response.message).to.equal(
@@ -526,15 +589,19 @@ describe('Note Controller', () => {
   describe('error handling', () => {
     it('should return 503 when the database pool is busy', async () => {
       try {
-        const error: any = new Error('Pool is busy')
-        error.code = 'POOL_ENQUEUELIMIT'
+        const error = Object.assign(new Error('Pool is busy'), {
+          code: 'POOL_ENQUEUELIMIT',
+        })
 
         getNotesStub.rejects(error)
 
         const req = createRequest()
         const res = createResponse()
 
-        await controller.getNotes(req, res)
+        await controller.getNotes(
+          req as unknown as Parameters<typeof controller.getNotes>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(503)
         expect(res.response.message).to.equal(
@@ -552,7 +619,10 @@ describe('Note Controller', () => {
         const req = createRequest()
         const res = createResponse()
 
-        await controller.getNotes(req, res)
+        await controller.getNotes(
+          req as unknown as Parameters<typeof controller.getNotes>[0],
+          res as unknown as Response,
+        )
 
         expect(res.statusCode).to.equal(500)
         expect(res.response.message).to.equal(

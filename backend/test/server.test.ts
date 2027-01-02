@@ -136,90 +136,110 @@ describe('Server', () => {
   }
 
   it('should configure Express middleware and routes', async () => {
-    loadServer()
+    try {
+      loadServer()
 
-    await new Promise<void>((resolve) => setImmediate(resolve))
+      await new Promise<void>((resolve) => setImmediate(resolve))
 
-    expect(app.disable.calledWith('x-powered-by')).to.equal(true)
-    expect(app.use.calledWith(requestLoggerStub)).to.equal(true)
-    expect(app.use.calledWith(jsonMiddleware)).to.equal(true)
+      expect(app.disable.calledWith('x-powered-by')).to.equal(true)
+      expect(app.use.calledWith(requestLoggerStub)).to.equal(true)
+      expect(app.use.calledWith(jsonMiddleware)).to.equal(true)
 
-    expect(
-      app.use.calledWith('/api/auth', authRoutesStub),
-    ).to.equal(true)
+      expect(
+        app.use.calledWith('/api/auth', authRoutesStub),
+      ).to.equal(true)
 
-    expect(
-      app.use.calledWith('/api/notes', noteRoutesStub),
-    ).to.equal(true)
+      expect(
+        app.use.calledWith('/api/notes', noteRoutesStub),
+      ).to.equal(true)
 
-    expect(app.use.lastCall.args[0]).to.equal(errorHandlerStub)
+      expect(app.use.lastCall.args[0]).to.equal(errorHandlerStub)
+    } catch (error) {
+      throw error
+    }
   })
 
   it('should return the backend health message', async () => {
-    loadServer()
+    try {
+      loadServer()
 
-    await new Promise<void>((resolve) => setImmediate(resolve))
+      await new Promise<void>((resolve) => setImmediate(resolve))
 
-    const healthHandler = app.get.firstCall.args[1] as (
-      req: unknown,
-      res: { json: (data: unknown) => void },
-    ) => void
+      const healthHandler = app.get.firstCall.args[1] as (
+        req: unknown,
+        res: { json: (data: unknown) => void },
+      ) => void
 
-    const response = {
-      json: sinon.stub(),
+      const response = {
+        json: sinon.stub(),
+      }
+
+      healthHandler({}, response)
+
+      expect(
+        response.json.calledWith({
+          message: 'Backend is running',
+        }),
+      ).to.equal(true)
+    } catch (error) {
+      throw error
     }
-
-    healthHandler({}, response)
-
-    expect(
-      response.json.calledWith({
-        message: 'Backend is running',
-      }),
-    ).to.equal(true)
   })
 
   it('should connect to both databases and start the server', async () => {
-    loadServer()
+    try {
+      loadServer()
 
-    await new Promise<void>((resolve) => setImmediate(resolve))
+      await new Promise<void>((resolve) => setImmediate(resolve))
 
-    const port = Number(process.env.PORT) || 5000
+      const port = Number(process.env.PORT) || 5000
 
-    expect(authDbStub.calledOnce).to.equal(true)
-    expect(notesDbStub.calledOnce).to.equal(true)
+      expect(authDbStub.calledOnce).to.equal(true)
+      expect(notesDbStub.calledOnce).to.equal(true)
 
-    expect(authConnection.release.calledOnce).to.equal(true)
-    expect(notesConnection.release.calledOnce).to.equal(true)
+      expect(authConnection.release.calledOnce).to.equal(true)
+      expect(notesConnection.release.calledOnce).to.equal(true)
 
-    expect(app.listen.calledWith(port)).to.equal(true)
+      expect(app.listen.calledWith(port)).to.equal(true)
+    } catch (error) {
+      throw error
+    }
   })
 
   it('should handle authentication database connection failure', async () => {
-    authDbStub.rejects(
-      new Error('Authentication database unavailable'),
-    )
+    try {
+      authDbStub.rejects(
+        new Error('Authentication database unavailable'),
+      )
 
-    loadServer()
+      loadServer()
 
-    await new Promise<void>((resolve) => setImmediate(resolve))
+      await new Promise<void>((resolve) => setImmediate(resolve))
 
-    expect(errorStub.calledOnce).to.equal(true)
-    expect(exitStub.calledWith(1)).to.equal(true)
-    expect(app.listen.called).to.equal(false)
+      expect(errorStub.calledOnce).to.equal(true)
+      expect(exitStub.calledWith(1)).to.equal(true)
+      expect(app.listen.called).to.equal(false)
+    } catch (error) {
+      throw error
+    }
   })
 
   it('should handle notes database connection failure', async () => {
-    notesDbStub.rejects(
-      new Error('Notes database unavailable'),
-    )
+    try {
+      notesDbStub.rejects(
+        new Error('Notes database unavailable'),
+      )
 
-    loadServer()
+      loadServer()
 
-    await new Promise<void>((resolve) => setImmediate(resolve))
+      await new Promise<void>((resolve) => setImmediate(resolve))
 
-    expect(authConnection.release.calledOnce).to.equal(true)
-    expect(errorStub.calledOnce).to.equal(true)
-    expect(exitStub.calledWith(1)).to.equal(true)
-    expect(app.listen.called).to.equal(false)
+      expect(authConnection.release.calledOnce).to.equal(true)
+      expect(errorStub.calledOnce).to.equal(true)
+      expect(exitStub.calledWith(1)).to.equal(true)
+      expect(app.listen.called).to.equal(false)
+    } catch (error) {
+      throw error
+    }
   })
 })

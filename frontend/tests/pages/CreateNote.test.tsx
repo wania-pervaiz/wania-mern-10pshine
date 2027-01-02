@@ -107,357 +107,425 @@ describe('CreateNote Page', () => {
     )
 
   const renderCreateNote = async (note?: Note) => {
-    const result = renderPage(note)
+    try {
+      const result = renderPage(note)
 
-    await waitFor(() => {
-      expect(
-        screen.getByRole('button', { name: /Add tag/i }),
-      ).toBeEnabled()
-    })
+      await waitFor(() => {
+        expect(
+          screen.getByRole('button', { name: /Add tag/i }),
+        ).toBeEnabled()
+      })
 
-    return result
+      return result
+    } catch (error) {
+      throw error
+    }
   }
 
   test('should display the create note page', async () => {
-    await renderCreateNote()
+    try {
+      await renderCreateNote()
 
-    expect(
-      screen.getByText('Create New Note'),
-    ).toBeInTheDocument()
+      expect(
+        screen.getByText('Create New Note'),
+      ).toBeInTheDocument()
 
-    expect(
-      screen.getByPlaceholderText('Enter note title...'),
-    ).toBeInTheDocument()
+      expect(
+        screen.getByPlaceholderText('Enter note title...'),
+      ).toBeInTheDocument()
 
-    expect(
-      screen.getByRole('button', { name: 'Save Note' }),
-    ).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: 'Save Note' }),
+      ).toBeInTheDocument()
+    } catch (error) {
+      throw error
+    }
   })
 
   test('should show an error when saving an empty note', async () => {
-    await renderCreateNote()
+    try {
+      await renderCreateNote()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Note' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Save Note' }))
 
-    expect(
-      screen.getByText('Please enter something to save.'),
-    ).toBeInTheDocument()
+      expect(
+        screen.getByText('Please enter something to save.'),
+      ).toBeInTheDocument()
 
-    expect(mockedCreateNote).not.toHaveBeenCalled()
+      expect(mockedCreateNote).not.toHaveBeenCalled()
+    } catch (error) {
+      throw error
+    }
   })
 
   test('should require a title when note content is entered', async () => {
-    await renderCreateNote()
+    try {
+      await renderCreateNote()
 
-    const editor = screen.getByTestId('note-editor')
+      const editor = screen.getByTestId('note-editor')
 
-    editor.innerHTML = '<p>Some note content</p>'
+      editor.innerHTML = '<p>Some note content</p>'
 
-    Object.defineProperty(editor, 'innerText', {
-      value: 'Some note content',
-      configurable: true,
-    })
+      Object.defineProperty(editor, 'innerText', {
+        value: 'Some note content',
+        configurable: true,
+      })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Note' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Save Note' }))
 
-    expect(
-      screen.getByText('Please enter a title.'),
-    ).toBeInTheDocument()
+      expect(
+        screen.getByText('Please enter a title.'),
+      ).toBeInTheDocument()
 
-    expect(mockedCreateNote).not.toHaveBeenCalled()
+      expect(mockedCreateNote).not.toHaveBeenCalled()
+    } catch (error) {
+      throw error
+    }
   })
 
   test('should create a note with the entered details', async () => {
-    await renderCreateNote()
+    try {
+      await renderCreateNote()
 
-    fireEvent.change(
-      screen.getByPlaceholderText('Enter note title...'),
-      {
-        target: { value: 'My study notes' },
-      },
-    )
-
-    fireEvent.change(screen.getByLabelText('Choose tag'), {
-      target: { value: 'Study' },
-    })
-
-    fireEvent.change(document.getElementById('paper-theme')!, {
-      target: { value: 'Dotted' },
-    })
-
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Blue background' }),
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: 'Save Note' }))
-
-    await waitFor(() => {
-      expect(mockedCreateNote).toHaveBeenCalledWith({
-        title: 'My study notes',
-        content: '',
-        tag: 'Study',
-        color: 'blue',
-        paperStyle: 'Dotted',
-      })
-    })
-
-    expect(
-      await screen.findByText('Note saved successfully!'),
-    ).toBeInTheDocument()
-  })
-
-  test('should display existing note details when editing', async () => {
-    await renderCreateNote(existingNote)
-
-    expect(screen.getByText('Edit Note')).toBeInTheDocument()
-
-    expect(
-      screen.getByPlaceholderText('Enter note title...'),
-    ).toHaveValue('Existing note')
-
-    expect(screen.getByLabelText('Choose tag')).toHaveValue('Study')
-  })
-
-  test('should update an existing note', async () => {
-    await renderCreateNote(existingNote)
-
-    fireEvent.change(
-      screen.getByPlaceholderText('Enter note title...'),
-      {
-        target: { value: 'Updated study notes' },
-      },
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: 'Save Note' }))
-
-    await waitFor(() => {
-      expect(mockedUpdateNote).toHaveBeenCalledWith(
-        1,
+      fireEvent.change(
+        screen.getByPlaceholderText('Enter note title...'),
         {
-          title: 'Updated study notes',
-          content: '<p>Existing content</p>',
+          target: { value: 'My study notes' },
+        },
+      )
+
+      fireEvent.change(screen.getByLabelText('Choose tag'), {
+        target: { value: 'Study' },
+      })
+
+      fireEvent.change(document.getElementById('paper-theme')!, {
+        target: { value: 'Dotted' },
+      })
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Blue background' }),
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: 'Save Note' }))
+
+      await waitFor(() => {
+        expect(mockedCreateNote).toHaveBeenCalledWith({
+          title: 'My study notes',
+          content: '',
           tag: 'Study',
           color: 'blue',
           paperStyle: 'Dotted',
+        })
+      })
+
+      expect(
+        await screen.findByText('Note saved successfully!'),
+      ).toBeInTheDocument()
+    } catch (error) {
+      throw error
+    }
+  })
+
+  test('should display existing note details when editing', async () => {
+    try {
+      await renderCreateNote(existingNote)
+
+      expect(screen.getByText('Edit Note')).toBeInTheDocument()
+
+      expect(
+        screen.getByPlaceholderText('Enter note title...'),
+      ).toHaveValue('Existing note')
+
+      expect(screen.getByLabelText('Choose tag')).toHaveValue('Study')
+    } catch (error) {
+      throw error
+    }
+  })
+
+  test('should update an existing note', async () => {
+    try {
+      await renderCreateNote(existingNote)
+
+      fireEvent.change(
+        screen.getByPlaceholderText('Enter note title...'),
+        {
+          target: { value: 'Updated study notes' },
         },
-        1,
       )
-    })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Save Note' }))
+
+      await waitFor(() => {
+        expect(mockedUpdateNote).toHaveBeenCalledWith(
+          1,
+          {
+            title: 'Updated study notes',
+            content: '<p>Existing content</p>',
+            tag: 'Study',
+            color: 'blue',
+            paperStyle: 'Dotted',
+          },
+          1,
+        )
+      })
+    } catch (error) {
+      throw error
+    }
   })
 
   test('should display an error when saving fails', async () => {
-    mockedCreateNote.mockRejectedValueOnce(
-      new Error('Unable to save note'),
-    )
+    try {
+      mockedCreateNote.mockRejectedValueOnce(
+        new Error('Unable to save note'),
+      )
 
-    await renderCreateNote()
+      await renderCreateNote()
 
-    fireEvent.change(
-      screen.getByPlaceholderText('Enter note title...'),
-      {
-        target: { value: 'My new note' },
-      },
-    )
+      fireEvent.change(
+        screen.getByPlaceholderText('Enter note title...'),
+        {
+          target: { value: 'My new note' },
+        },
+      )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Note' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Save Note' }))
 
-    expect(
-      await screen.findByText('Unable to save note'),
-    ).toBeInTheDocument()
+      expect(
+        await screen.findByText('Unable to save note'),
+      ).toBeInTheDocument()
+    } catch (error) {
+      throw error
+    }
   })
 
   test('should load saved custom tags', async () => {
-    localStorage.setItem(
-      'paperly-custom-tags-1',
-      JSON.stringify(['Travel', 'Study', 'travel']),
-    )
+    try {
+      localStorage.setItem(
+        'paperly-custom-tags-1',
+        JSON.stringify(['Travel', 'Study', 'travel']),
+      )
 
-    await renderCreateNote()
+      await renderCreateNote()
 
-    expect(
-      screen.getByRole('option', { name: 'Travel' }),
-    ).toBeInTheDocument()
-
-    expect(
-      screen.getAllByRole('option', { name: 'Travel' }),
-    ).toHaveLength(1)
-
-    await waitFor(() => {
       expect(
-        localStorage.getItem('paperly-custom-tags-1'),
-      ).toBe(JSON.stringify(['Travel']))
-    })
+        screen.getByRole('option', { name: 'Travel' }),
+      ).toBeInTheDocument()
+
+      expect(
+        screen.getAllByRole('option', { name: 'Travel' }),
+      ).toHaveLength(1)
+
+      await waitFor(() => {
+        expect(
+          localStorage.getItem('paperly-custom-tags-1'),
+        ).toBe(JSON.stringify(['Travel']))
+      })
+    } catch (error) {
+      throw error
+    }
   })
 
   test('should add a new custom tag', async () => {
-    await renderCreateNote()
+    try {
+      await renderCreateNote()
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /Add tag/i }),
-    )
+      fireEvent.click(
+        screen.getByRole('button', { name: /Add tag/i }),
+      )
 
-    fireEvent.change(screen.getByLabelText('TAG NAME'), {
-      target: { value: 'Travel' },
-    })
+      fireEvent.change(screen.getByLabelText('TAG NAME'), {
+        target: { value: 'Travel' },
+      })
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Save' }),
-    )
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Save' }),
+      )
 
-    expect(screen.getByLabelText('Choose tag')).toHaveValue('Travel')
+      expect(screen.getByLabelText('Choose tag')).toHaveValue('Travel')
 
-    await waitFor(() => {
-      expect(
-        localStorage.getItem('paperly-custom-tags-1'),
-      ).toBe(JSON.stringify(['Travel']))
-    })
+      await waitFor(() => {
+        expect(
+          localStorage.getItem('paperly-custom-tags-1'),
+        ).toBe(JSON.stringify(['Travel']))
+      })
+    } catch (error) {
+      throw error
+    }
   })
 
   test('should select an existing tag instead of adding a duplicate', async () => {
-    await renderCreateNote()
+    try {
+      await renderCreateNote()
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /Add tag/i }),
-    )
+      fireEvent.click(
+        screen.getByRole('button', { name: /Add tag/i }),
+      )
 
-    fireEvent.change(screen.getByLabelText('TAG NAME'), {
-      target: { value: 'study' },
-    })
+      fireEvent.change(screen.getByLabelText('TAG NAME'), {
+        target: { value: 'study' },
+      })
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Save' }),
-    )
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Save' }),
+      )
 
-    expect(screen.getByLabelText('Choose tag')).toHaveValue('Study')
+      expect(screen.getByLabelText('Choose tag')).toHaveValue('Study')
 
-    await waitFor(() => {
-      expect(
-        localStorage.getItem('paperly-custom-tags-1'),
-      ).toBe('[]')
-    })
+      await waitFor(() => {
+        expect(
+          localStorage.getItem('paperly-custom-tags-1'),
+        ).toBe('[]')
+      })
+    } catch (error) {
+      throw error
+    }
   })
 
   test('should retry loading custom tags after a failure', async () => {
-    mockedGetCurrentUser.mockRejectedValueOnce(
-      new Error('Unable to load user'),
-    )
+    try {
+      mockedGetCurrentUser.mockRejectedValueOnce(
+        new Error('Unable to load user'),
+      )
 
-    renderPage()
+      renderPage()
 
-    expect(
-      await screen.findByText(
-        'Unable to load your custom tags. Please try again.',
-      ),
-    ).toBeInTheDocument()
-
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Retry' }),
-    )
-
-    await waitFor(() => {
       expect(
-        screen.getByRole('button', { name: /Add tag/i }),
-      ).toBeEnabled()
-    })
+        await screen.findByText(
+          'Unable to load your custom tags. Please try again.',
+        ),
+      ).toBeInTheDocument()
 
-    expect(mockedGetCurrentUser).toHaveBeenCalledTimes(2)
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Retry' }),
+      )
+
+      await waitFor(() => {
+        expect(
+          screen.getByRole('button', { name: /Add tag/i }),
+        ).toBeEnabled()
+      })
+
+      expect(mockedGetCurrentUser).toHaveBeenCalledTimes(2)
+    } catch (error) {
+      throw error
+    }
   })
 
   test('should create a pinned note', async () => {
-    await renderCreateNote()
+    try {
+      await renderCreateNote()
 
-    fireEvent.change(
-      screen.getByPlaceholderText('Enter note title...'),
-      {
-        target: { value: 'Pinned study note' },
-      },
-    )
-
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Pin' }),
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: 'Save Note' }))
-
-    await waitFor(() => {
-      expect(mockedCreateNote).toHaveBeenCalled()
-
-      expect(mockedTogglePin).toHaveBeenCalledWith(
-        2,
-        true,
-        1,
+      fireEvent.change(
+        screen.getByPlaceholderText('Enter note title...'),
+        {
+          target: { value: 'Pinned study note' },
+        },
       )
-    })
 
-    expect(
-      await screen.findByText('Note saved successfully!'),
-    ).toBeInTheDocument()
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Pin' }),
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: 'Save Note' }))
+
+      await waitFor(() => {
+        expect(mockedCreateNote).toHaveBeenCalled()
+
+        expect(mockedTogglePin).toHaveBeenCalledWith(
+          2,
+          true,
+          1,
+        )
+      })
+
+      expect(
+        await screen.findByText('Note saved successfully!'),
+      ).toBeInTheDocument()
+    } catch (error) {
+      throw error
+    }
   })
 
   test('should show a message when pinning a new note fails', async () => {
-    mockedTogglePin.mockRejectedValueOnce(
-      new Error('Unable to update pin'),
-    )
+    try {
+      mockedTogglePin.mockRejectedValueOnce(
+        new Error('Unable to update pin'),
+      )
 
-    await renderCreateNote()
+      await renderCreateNote()
 
-    fireEvent.change(
-      screen.getByPlaceholderText('Enter note title...'),
-      {
-        target: { value: 'Pinned study note' },
-      },
-    )
+      fireEvent.change(
+        screen.getByPlaceholderText('Enter note title...'),
+        {
+          target: { value: 'Pinned study note' },
+        },
+      )
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Pin' }),
-    )
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Pin' }),
+      )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Note' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Save Note' }))
 
-    expect(
-      await screen.findByText(
-        'Note saved, but pin status could not be updated. You can change it from the dashboard.',
-      ),
-    ).toBeInTheDocument()
+      expect(
+        await screen.findByText(
+          'Note saved, but pin status could not be updated. You can change it from the dashboard.',
+        ),
+      ).toBeInTheDocument()
+    } catch (error) {
+      throw error
+    }
   })
 
   test('should update the pin status of an existing note', async () => {
-    await renderCreateNote(existingNote)
+    try {
+      await renderCreateNote(existingNote)
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Pin' }),
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: 'Save Note' }))
-
-    await waitFor(() => {
-      expect(mockedUpdateNote).toHaveBeenCalled()
-
-      expect(mockedTogglePin).toHaveBeenCalledWith(
-        1,
-        true,
-        2,
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Pin' }),
       )
-    })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Save Note' }))
+
+      await waitFor(() => {
+        expect(mockedUpdateNote).toHaveBeenCalled()
+
+        expect(mockedTogglePin).toHaveBeenCalledWith(
+          1,
+          true,
+          2,
+        )
+      })
+    } catch (error) {
+      throw error
+    }
   })
 
   test('should navigate to the dashboard when Cancel is clicked', async () => {
-    await renderCreateNote()
+    try {
+      await renderCreateNote()
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Cancel' }),
-    )
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Cancel' }),
+      )
 
-    expect(screen.getByText('Dashboard page')).toBeInTheDocument()
+      expect(screen.getByText('Dashboard page')).toBeInTheDocument()
+    } catch (error) {
+      throw error
+    }
   })
 
   test('should navigate to the dashboard when Close is clicked', async () => {
-    await renderCreateNote()
+    try {
+      await renderCreateNote()
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Close' }),
-    )
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Close' }),
+      )
 
-    expect(screen.getByText('Dashboard page')).toBeInTheDocument()
+      expect(screen.getByText('Dashboard page')).toBeInTheDocument()
+    } catch (error) {
+      throw error
+    }
   })
 })
